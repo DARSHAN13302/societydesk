@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  RESIDENT
+  STAFF
+  COMMITTEE
+  TREASURER
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+}
+
+model Society {
+  id         String   @id @default(uuid())
+  name       String
+  inviteCode String   @unique
+  createdAt  DateTime @default(now())
+  users      User[]
+  flats      Flat[]
+}
+
+model User {
+  id           String     @id @default(uuid())
+  societyId    String
+  society      Society    @relation(fields: [societyId], references: [id])
+  email        String     @unique
+  name         String
+  passwordHash String
+  role         Role       @default(RESIDENT)
+  status       UserStatus @default(PENDING)
+  failedLogins Int        @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Flat {
+  id        String  @id @default(uuid())
+  societyId String
+  society   Society @relation(fields: [societyId], references: [id])
+  tower     String
+  number    String
+  @@unique([societyId, tower, number])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  societyId String?
+  actorId   String?
+  action    String
+  entity    String?
+  entityId  String?
+  ip        String?
+  at        DateTime @default(now())
+  @@index([societyId, at])
+}
