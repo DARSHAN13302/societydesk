@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SocietyDesk"
+type: software
+authors:
+  - alias: "DARSHAN13302"
+version: 0.1.1
+date-released: 2026-11-27
+license: MIT
+repository-code: "https://github.com/DARSHAN13302/societydesk"
+abstract: "A secure, AI-assisted management platform for apartment societies, developed as a zero-cost DevSecOps case study."
+keywords:
+  - full stack
+  - devsecops
+  - rag
+  - apartment society
