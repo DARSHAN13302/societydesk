@@ -19,7 +19,12 @@ usersRouter.get('/pending', requireRole('COMMITTEE', 'ADMIN'), async (_req, res)
 
 usersRouter.post('/:id/approve', requireRole('COMMITTEE', 'ADMIN'), async (req, res) => {
   const me = res.locals.user as User;
-  const target = await prisma.user.findFirst({ where: { id: req.params.id, societyId: me.societyId } });
+  const rawId = req.params.id;
+  const targetId = Array.isArray(rawId) ? rawId[0] : rawId;
+  if (typeof targetId !== 'string' || targetId.length === 0) {
+    return problem(res, 400, 'Invalid user ID');
+  }
+  const target = await prisma.user.findFirst({ where: { id: targetId, societyId: me.societyId } });
   if (!target) return problem(res, 404, 'Not found'); // 404, not 403: do not reveal other societies
   await prisma.user.update({ where: { id: target.id }, data: { status: 'ACTIVE' } });
   await audit({ societyId: me.societyId, actorId: me.id, action: 'user.approve',
