@@ -1,7 +1,6 @@
 # SocietyDesk
 
-[![ci](https://github.com/DARSHAN13302/societydesk/actions/workflows/ci.yml/badge.svg)](https://github.com/DARSHAN13302/societydesk/actions/workflows/ci.yml)
-[![codeql](https://github.com/DARSHAN13302/societydesk/actions/workflows/codeql.yml/badge.svg)](https://github.com/DARSHAN13302/societydesk/actions/workflows/codeql.yml)
+[![CI](https://github.com/DARSHAN13302/societydesk/actions/workflows/ci.yml/badge.svg)](https://github.com/DARSHAN13302/societydesk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A secure, AI-assisted management platform for apartment societies (RWAs): complaints, notices, dues records,
@@ -18,7 +17,8 @@ data is shared informally. SocietyDesk aims to give committees and residents one
 - Invite-code registration with committee approval, login with account lockout, logout, role checks (resident, staff, committee, treasurer, admin)
 - Tenant isolation (a committee can only see and approve users of its own society)
 - Audit log of sensitive actions, security headers, rate limiting, structured logging
-- Automated tests with a real PostgreSQL database; CI with lint, type-check, tests, dependency audit, secret scan, Semgrep and CodeQL
+- Automated tests with a real PostgreSQL database; GitHub Actions CI runs lint, type-check, tests and the API build
+- Dependabot checks npm dependencies in `apps/api` and GitHub Actions used by workflows
 
 ## Quickstart (local development)
 Requirements: Git, Node.js 20+, Docker.
@@ -38,7 +38,7 @@ npm test                           # runs the test suite against the test databa
 npm run dev                        # http://localhost:3000/health
 ```
 
-After your first successful install, commit `apps/api/package-lock.json` so installs and CI use exact, reproducible versions.
+The API does not yet have a committed npm lockfile. Use `npm install` until a lockfile is generated and reviewed for the project.
 
 ## Architecture (summary)
 Modular monolith (Node.js, Express, TypeScript) with PostgreSQL (pgvector planned for the assistant), Redis sessions, a Next.js
@@ -48,14 +48,14 @@ web app (planned), edge protection through Cloudflare, and observability through
 Requirements report, design document, test plan, phase reports and the research protocol are in [`docs/`](docs/).
 
 ## Security
-Please read [SECURITY.md](SECURITY.md) and report vulnerabilities privately. Security testing must only target systems you own
+Please read [`SECURITY.md`](SECURITY.md) and report vulnerabilities privately. Security testing must only target systems you own
 or are explicitly authorised to test.
 
 ## Contributing
-See [CONTRIBUTING.md](CONTRIBUTING.md). Be kind: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Be kind: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
 ## Citing
-See [CITATION.cff](CITATION.cff).
+See [`CITATION.cff`](CITATION.cff).
 
 ## License
 [MIT](LICENSE)
