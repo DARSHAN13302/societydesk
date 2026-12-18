@@ -38,7 +38,7 @@ npm test                           # runs the test suite against the test databa
 npm run dev                        # http://localhost:3000/health
 ```
 
-The API does not yet have a committed npm lockfile. Use `npm install` until a lockfile is generated and reviewed for the project.
+The API lockfile is bootstrapped by CI when it is missing: CI generates it, installs from it with `npm ci`, runs the full verification suite, and commits the tested lockfile from a separate main-branch job. After that first successful bootstrap, use `npm ci` for reproducible local installs.
 
 ## Architecture (summary)
 Modular monolith (Node.js, Express, TypeScript) with PostgreSQL (pgvector planned for the assistant), Redis sessions, a Next.js
