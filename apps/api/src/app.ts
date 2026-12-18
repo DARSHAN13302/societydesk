@@ -49,9 +49,11 @@ export function buildApp(store?: session.Store) {
   app.use('/api/v1/users', usersRouter);
 
   app.use((_req, res) => problem(res, 404, 'Not found'));
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   app.use((err: Error & { status?: number; statusCode?: number }, _req: express.Request,
            res: express.Response, _next: express.NextFunction) => {
+    // Keep the four-argument Express error-handler signature; the final parameter
+    // is intentionally unused because this handler sends the terminal response.
+    void _next;
     const status = err.status ?? err.statusCode ?? 500;
     if (status >= 400 && status < 500) { // e.g. malformed JSON or oversized body: client error, not 500
       return problem(res, status, status === 413 ? 'Payload too large' : 'Bad request');
