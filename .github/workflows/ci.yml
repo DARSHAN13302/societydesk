@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: societydesk-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: API checks
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: societydesk
+          POSTGRES_PASSWORD: societydesk
+          POSTGRES_DB: societydesk_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U societydesk -d societydesk_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://societydesk:societydesk@localhost:5432/societydesk_test
+      SESSION_SECRET: ci-test-secret-ci-test-secret-ci-test-1234
+      AUTH_RATE_MAX: "1000"
+      API_RATE_MAX: "10000"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install API dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Run database-backed tests
+        run: npm test
+
+      - name: Build API
+        run: npm run build
