@@ -18,6 +18,8 @@ jobs:
   verify:
     name: API checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -50,8 +52,12 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install API dependencies
-        run: npm install --no-audit --no-fund
+      - name: Generate lockfile when missing, then install locked dependencies
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+          npm ci --no-audit --no-fund
 
       - name: Generate Prisma client
         run: npx prisma generate
@@ -70,3 +76,40 @@ jobs:
 
       - name: Build API
         run: npm run build
+
+      - name: Upload verified API lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: societydesk-api-lockfile
+          path: apps/api/package-lock.json
+          if-no-files-found: error
+
+  commit-lockfile:
+    name: Commit verified dependency lockfile
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Download verified lockfile
+        uses: actions/download-artifact@v4
+        with:
+          name: societydesk-api-lockfile
+          path: apps/api
+
+      - name: Commit lockfile when it is not tracked yet
+        run: |
+          if git ls-files --error-unmatch apps/api/package-lock.json >/dev/null 2>&1; then
+            echo "A committed package-lock.json already exists."
+            exit 0
+          fi
+          test -s apps/api/package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/api/package-lock.json
+          git commit -m "build: add verified API dependency lockfile"
+          git push origin HEAD:main
