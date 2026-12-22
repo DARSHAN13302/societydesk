@@ -78,7 +78,7 @@ jobs:
         run: npm run build
 
       - name: Upload verified API lockfile
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: societydesk-api-lockfile
           path: apps/api/package-lock.json
